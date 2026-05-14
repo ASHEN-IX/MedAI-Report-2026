@@ -1,0 +1,77 @@
+# Acknowledgements {.unnumbered}
+
+We would like to sincerely thank all team members who contributed to the MedAI Nexus project. Special recognition to our mentor, Rym Ben Smida, for guidance and support throughout the project. We also acknowledge the use of open-source frameworks including NestJS, Next.js, FastAPI, and the broader data science ecosystem.
+
+# Executive Summary {.unnumbered}
+
+MedAI Nexus is a production-grade AI-powered healthcare platform designed to provide intelligent medical analysis through an integrated pipeline of machine learning models, large language models, and clinical knowledge management systems.
+
+This report documents the complete development process following the CRISP-DM (Cross-Industry Standard Process for Data Mining) methodology, covering:
+
+- **Business Understanding**: Healthcare AI challenges, platform objectives, and stakeholder analysis
+- **Data Understanding**: Medical datasets, model training data, clinical knowledge sources
+- **Data Preparation**: Feature engineering, data validation, preprocessing pipelines
+- **Modeling**: Disease prediction models (Diabetes, Autism, Kidney, Heart, Stroke, Thyroid, Liver)
+- **Deployment**: Production architecture, containerization, orchestration
+- **System Architecture**: Full-stack implementation (Frontend, Backend, AI Service, Database)
+- **DevOps**: Infrastructure as Code, CI/CD pipelines, monitoring
+- **MLOps**: Model versioning, experiment tracking, automated retraining
+- **AI-Ops**: LLM orchestration, prompt engineering, knowledge graphs, RAG systems
+
+The platform leverages a modern microservices architecture combining React.js frontend, NestJS backend, Python FastAPI AI service, and PostgreSQL database, deployed via Docker and Kubernetes.
+
+# Introduction {.unnumbered}
+
+Healthcare systems worldwide face challenges in:
+1. Timely and accurate disease detection
+2. Data accessibility and integration
+3. Clinical decision support
+4. Scalable infrastructure for handling large patient populations
+5. Regulatory compliance and audit trails
+
+MedAI Nexus addresses these challenges by providing:
+
+- **Intelligent Analysis**: ML-powered disease detection with confidence metrics
+- **Multi-Disease Support**: Integrated models for 7+ medical conditions
+- **Evidence-Based Insights**: RAG-powered clinical evidence retrieval
+- **Scalable Infrastructure**: Cloud-native architecture supporting horizontal scaling
+- **Audit & Compliance**: Comprehensive logging and data governance
+- **Real-Time Collaboration**: WebSocket-based teleconsultation and messaging
+
+## Project Duration
+
+This project was developed from **January 2026 to May 2026** (5 months) with a cross-functional team of seven members:
+
+### Team Members
+
+- Mohamed Aziz Kammoun
+- Youssef Ben Rejeb
+- Aymen Somai
+- Taha Belhadj Sghair
+- Eya Abesi
+- Dhafer Sallamni
+- Nayrouz Adili
+
+## Team Structure
+
+The project was organized across frontend, backend, AI/ML, and DevOps workstreams, with the team members contributing across the implementation and documentation phases.
+
+## Report Organization
+
+This document is structured according to the **CRISP-DM lifecycle**:
+
+1. **Business Understanding** (Chapter 2) - Project context and goals
+2. **Data Understanding** (Chapter 3) - Dataset characteristics and exploration
+3. **Data Preparation** (Chapter 4) - Preprocessing and feature engineering
+4. **Modeling** (Chapter 5) - Model development and evaluation
+5. **Deployment** (Chapter 6) - Production deployment strategy
+6. **Application Architecture** (Chapter 7) - System design and components
+7. **DevOps** (Chapter 8) - Infrastructure and deployment pipeline
+8. **MLOps** (Chapter 9) - Model lifecycle management
+9. **AI-Ops** (Chapter 10) - LLM integration and knowledge management
+
+---
+
+**Document Version**: 1.0  
+**Date**: May 2026  
+**Status**: Production Ready

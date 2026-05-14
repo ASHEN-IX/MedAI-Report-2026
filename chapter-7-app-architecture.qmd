@@ -1,0 +1,79 @@
+# Application Architecture {#sec-app-architecture}
+
+## System Architecture
+
+![MedAI Nexus Architecture Overview](assets/screenshots/architecture.png){width=500}
+*Figure: Complete system architecture showing all tiers, components, and integration points.*
+
+## Architecture Layers
+
+The system organizes into six integrated layers:
+
+**Presentation Tier**: Next.js frontend with client-side validation and state management
+
+**Communication Tier**: Socket.io WebSocket gateway for real-time updates and notifications
+
+**Business Tier**: NestJS microservices with RESTful controllers and service classes
+
+**Data Tier**: PostgreSQL (relational), Redis (caching), Neo4j (knowledge graphs), FAISS (vector search)
+
+**AI Tier**: FastAPI service orchestrating ML models, LLM calls, and RAG systems
+
+**Knowledge Tier**: Neo4j graphs and FAISS indexes enabling semantic reasoning
+
+### Backend Modules
+
+NestJS organizes functionality into 11 core modules: auth, users, reports, predictions, messages, appointments, case-assignments, notifications, health-metrics, medications, prevention-plans, plus logging and shared utilities.
+
+### Frontend Pages
+
+Next.js structures pages into three sections: auth (login/register), dashboard (reports/messages/appointments), and API routes.
+
+## Request-Response Flow
+
+A typical diabetes prediction request flows through the system as follows:
+
+1. User submits health metrics via the frontend
+2. NestJS backend validates input and stores request
+3. FastAPI AI service loads the diabetes model and runs inference
+4. Backend retrieves clinical guidelines via RAG
+5. LLM generates specialist recommendations
+6. Result stored in database and delivered via WebSocket notification
+7. User receives prediction with specialist options
+
+The complete pipeline executes in under 500ms, with caching at multiple layers reducing latency for repeated requests.
+
+## Data Protection
+
+Security measures include:
+
+- JWT authentication with 24-hour expiration and refresh token rotation
+- Role-based access control (RBAC) with resource-level permissions
+- AES-256 encryption at rest and TLS 1.3 in transit
+- PII anonymization in logs with database row-level security
+- Multi-factor authentication (MFA) support
+
+## Performance Optimization
+
+**Frontend**: Code splitting, lazy loading, image optimization, API caching via React Query
+
+**Backend**: Database query optimization, Redis caching, connection pooling, async processing
+
+**AI Service**: Inference result caching, batch prediction support, GPU acceleration, vectorized operations
+
+## Scaling Strategy
+
+The system supports horizontal scaling through stateless service design, load balancing, distributed session management, and database read replicas. Vertical scaling includes resource limits, auto-scaling policies, and performance monitoring via Prometheus and Grafana.
+
+## Application Dashboard
+
+The MedAI Nexus user dashboard provides clinicians and patients with an integrated view of predictions, patient health metrics, and clinical recommendations:
+
+![MedAI Application Dashboard](assets/screenshots/app-dashboard-overview.png){width=500}
+*Figure: Main dashboard interface showing disease predictions, risk scores, specialist recommendations, and health timeline.*
+
+## Conclusion {.unnumbered}
+
+MedAI Nexus architecture follows microservices best practices with clear separation, scalability, and reliability. The modular design enables independent scaling and deployment of components.
+
+The next chapters detail DevOps, MLOps, and AI-Ops implementations supporting this architecture.

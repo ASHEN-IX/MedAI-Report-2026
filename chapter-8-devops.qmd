@@ -1,0 +1,140 @@
+# DevOps {#sec-devops}
+
+## Infrastructure as Code
+
+Infrastructure deployment is managed through Terraform declarations specifying:
+
+**AWS EKS Cluster**: Kubernetes cluster for container orchestration with configurable node groups and networking
+
+**RDS PostgreSQL**: Managed relational database with 15.2 engine, 100GB storage, multi-AZ deployment for high availability, automated 30-day backup retention
+
+**ElastiCache Redis**: In-memory cache cluster (7.0 engine) with 2 nodes for session storage and job queuing, accessible on port 6379
+
+**VPC & Networking**: Private subnets for database isolation, security groups restricting inbound traffic to defined ports
+
+Infrastructure-as-Code approach ensures repeatable, version-controlled deployments with infrastructure state tracked in Git.
+
+## CI/CD Pipeline
+
+**GitHub Actions** orchestrates the continuous integration and deployment workflow:
+
+**Test Phase**: 
+- Frontend: npm ci, lint, type-check, test with coverage
+- Backend: npm ci, lint, build, end-to-end tests
+- AI Service: pip install requirements, pylint analysis, pytest with coverage
+- Security: SonarQube analysis for code quality and vulnerability scanning
+
+**Build Phase**: 
+- Docker images created for frontend (Node.js 18 Alpine), backend (Node.js 18 Alpine), AI service (Python 3.10 slim)
+- Images tagged with git SHA and pushed to Docker registry
+- Automated only on successful tests
+
+**Deploy Phase**: 
+- Kubernetes deployment updates with new image versions
+- Rolling updates maintain service availability
+- Automatic rollout status monitoring
+- Runs only on main branch merges
+
+## Monitoring & Observability
+
+### Prometheus Configuration
+
+Prometheus scrapes metrics from multiple service endpoints:
+
+**Kubernetes API Server**: Cluster-level metrics
+**MedAI Backend**: Application metrics on port 3001
+**MedAI AI Service**: AI service metrics on port 8001
+**PostgreSQL Exporter**: Database performance metrics
+**Redis Exporter**: Cache metrics
+
+Scrape interval configured at 15 seconds with metric relabeling for pod identification.
+
+### Grafana Dashboards
+
+Four specialized dashboards provide operational visibility:
+
+**System Dashboard**: CPU, memory, disk usage across cluster
+**Application Dashboard**: Request throughput, error rates, latency percentiles
+**Model Dashboard**: Prediction latency, model accuracy drift detection
+**Database Dashboard**: Query performance, connection pooling, transaction rates
+
+### Logging Strategy
+
+**ELK Stack** (Elasticsearch-Logstash-Kibana) centralizes logging:
+
+**Filebeat**: Ships container logs to Logstash
+**Logstash**: Parses log format using grok patterns, enriches metadata
+**Elasticsearch**: Indexes logs for full-text search
+**Kibana**: Provides log visualization and querying interface
+
+**Index Strategy**: medai-YYYY.MM.dd format with time-based retention
+- Application logs: 30 days
+- Audit logs: 1 year (compliance requirement)
+- Error logs: 90 days
+
+## Disaster Recovery
+
+### Backup Strategy
+
+Automated daily backup procedures:
+
+**Database Backups**: PostgreSQL snapshots to AWS S3 daily with 30-day retention window
+**Model Registry Backups**: MLflow registry serialized to S3 every 6 hours
+**Configuration Backups**: Infrastructure-as-code and application configs in Git version control
+
+**RTO** (Recovery Time Objective): <1 hour to restore services
+**RPO** (Recovery Point Objective): <15 minutes maximum data loss
+
+### Disaster Recovery Procedures
+
+1. Health monitoring alerts on failure detection (within 2 minutes)
+2. Automatic failover triggers for stateless services
+3. Database restore from latest backup snapshot
+4. Model registry restoration from S3
+5. Infrastructure recreation using Terraform manifests
+6. Health verification before traffic routing restoration
+
+## Security Practices
+
+### Network Security
+- All services behind VPC with private subnet isolation
+- API gateway with TLS termination
+- Secrets managed via AWS Secrets Manager
+- Database encryption at rest and in transit
+
+### Access Control
+- Kubernetes RBAC for pod-to-pod communication
+- Service account authentication certificates
+- Audit logging for all administrative actions
+- IP whitelisting for management endpoints
+
+### Compliance
+- HIPAA audit trails for all patient data access
+- Encryption standards (AES-256 at rest, TLS 1.3 in transit)
+- Regular security scanning and vulnerability assessments
+
+## Cost Optimization
+
+Infrastructure choices balance cost and performance:
+
+- **EKS with spot instances** for non-critical workloads (60% cost reduction)
+- **Auto-scaling policies** scale down during low-traffic periods
+- **Reserved capacity** for baseline load
+- **Managed services** (RDS, ElastiCache) reduce operational overhead
+
+## Scaling Policies
+
+### Horizontal Scaling
+- Pod autoscaling based on CPU/memory thresholds
+- Minimum 3 replicas for HA, maximum 20 for load testing capacity
+- Targeted metrics: CPU >70%, memory >80%
+- Scale-down delay: 5 minutes to prevent thrashing
+
+### Vertical Scaling
+- Pod resource requests: CPU 1000m, memory 2Gi
+- Pod resource limits: CPU 2000m, memory 4Gi
+- Node types: t3.medium baseline, t3.large for compute-intensive tasks
+
+## Conclusion {.unnumbered}
+
+MedAI Nexus DevOps infrastructure ensures reliable, scalable, and observable production systems. Infrastructure as Code, automated CI/CD, and comprehensive monitoring enable rapid deployment and incident response while maintaining compliance and security requirements for healthcare systems.

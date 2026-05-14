@@ -1,0 +1,91 @@
+# Data Preparation {#sec-data-preparation}
+
+## Introduction {.unnumbered}
+
+Data preparation transforms raw datasets into clean, structured formats ready for machine learning.
+
+## Preprocessing Overview
+
+The workflow covers loading and validating each dataset, handling missing values and outliers, encoding categorical features, scaling numeric variables, and creating clinically meaningful derived features before splitting the data for training and evaluation.
+
+## Train/Test Splitting
+
+### Stratified Split (for imbalanced data)
+
+Stratified train/test splits (commonly 80/20) and stratified K-fold cross-validation (typically 5 folds) are used to preserve class balance and produce robust performance estimates.
+
+### Cross-Validation (for robust estimation)
+Cross-validation folds are used to estimate variance and select hyperparameters without leaking test data.
+
+## Feature Engineering for Disease Models
+
+### Diabetes Model
+- Glucose levels binned into risk categories
+- BMI categories (underweight, normal, overweight, obese)
+- Age groups
+- Parity categories (no children, 1-2, 3+)
+
+### Autism Model (Survey)
+- Response patterns aggregated into social, behavioral, sensory subscores
+- Age group specific scoring
+- Categorical response encoding
+
+### Kidney Disease Model
+- Creatinine-based eGFR calculation
+- Albumin/Creatinine ratio
+- Anemia indicator
+- Hypertension indicator
+
+### Heart Disease Model
+- ST segment elevation indicator
+- Exercise-induced angina indicator
+- Atherosclerosis risk index
+- Combined ECG pattern score
+
+## Handling Class Imbalance
+
+### Stroke Dataset (95% Negative)
+
+**Method 1: Class Weights**
+**Method 2: SMOTE (Synthetic Minority Oversampling)**
+**Method 3: Threshold Adjustment**
+
+Class imbalance is addressed using class weighting, selective oversampling (e.g., SMOTE), and decision-threshold adjustments depending on the disease and desired trade-offs between precision and recall.
+
+## Data Versioning & Lineage
+
+### Version Control for Datasets
+```
+data/
+├── raw/
+│   ├── diabetes_v1.csv (original)
+│   ├── diabetes_v2.csv (cleaned)
+│   └── diabetes_v3.csv (final)
+├── processed/
+│   ├── diabetes_train_v3.csv
+│   └── diabetes_test_v3.csv
+└── metadata/
+    └── data_manifest.json
+```
+
+Data manifests record dataset version, source, preprocessing steps, and split information to ensure reproducibility and data lineage.
+
+## Quality Assurance
+
+### Data Quality Checks
+- No null values in features
+- No infinite values (inf, -inf)
+- Feature values within expected ranges
+- Target class distribution reasonable
+- No duplicate records (or documented reasons)
+- Train/test sets properly stratified
+- No data leakage between train/test
+
+### Preprocessing Audit
+Preprocessing audits summarize record and feature counts, missing-value totals, and data-type distributions before and after transformations to detect unintended data loss.
+
+## Conclusion {.unnumbered}
+
+Data preparation transforms raw datasets into clean, structured formats that improve model performance and training efficiency. The systematic preprocessing pipeline applied across all seven disease datasets ensures consistency and reproducibility.
+
+The next chapter describes the modeling phase, where prepared datasets are used to train and evaluate machine learning models.

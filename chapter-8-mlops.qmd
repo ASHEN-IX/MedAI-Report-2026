@@ -1,0 +1,40 @@
+# MLOps {#sec-mlops}
+
+## Model Management
+
+### Model Registry (MLflow)
+
+MLflow tracks all model experiments with versioning capabilities. The diabetes model progresses from V1.0.0 (86.5% accuracy) through V1.2.0 (87.8% accuracy) using ensemble methods. Production deployment runs V1.2.0 while staging tests V1.3.0.
+- V1.0.0: Initial diabetes model (86.5% accuracy)
+- V1.1.0: Improved hyperparameters (87.2% accuracy)
+- V1.2.0: Ensemble method (87.8% accuracy)
+- Production: V1.2.0
+- Staging: V1.3.0 (under testing)
+
+## Experiment Tracking
+
+### Tracking Runs
+
+Experiment tracking records hyperparameters (n_estimators, max_depth), performance metrics (accuracy, ROC-AUC), and model artifacts for all training runs. This enables reproducibility and comparison across model iterations.
+
+## Model Evaluation & Validation
+
+### Continuous Validation
+
+A scheduled validation process monitors model drift on recent prediction data. When performance degradation exceeds 5% of baseline accuracy, the system triggers automated retraining to restore performance.
+
+## Automated Retraining
+
+### Retraining Pipeline
+
+A Kubernetes CronJob executes the retraining pipeline weekly on Sunday at 2 AM. The retrainer pod fetches new training data, validates dataset size thresholds, retrains the model, and pushes updated versions to the MLflow registry.
+
+## Feature Store
+
+### Feature Management
+
+Features are defined, computed, and managed through a feature store layer. This centralizes feature definitions, enables feature versioning, and ensures consistent feature computation across training and serving.
+
+## Conclusion {.unnumbered}
+
+MLOps practices automate model lifecycle management, ensuring continuous model validation, retraining, and deployment.

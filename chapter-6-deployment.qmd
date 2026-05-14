@@ -1,0 +1,121 @@
+# Deployment {#sec-deployment}
+
+## Introduction {.unnumbered}
+
+This chapter covers how trained machine learning models are deployed into the MedAI Nexus application.
+
+![Deployment Architecture](assets/screenshots/deployment-architecture.png){width=520}
+*Figure: Deployment architecture showing how trained models are packaged, registered, and served through the application stack.*
+
+## Model Serving Strategy
+
+Models are served through FastAPI prediction endpoints, with Redis-backed async processing for longer jobs and caching for repeated requests.
+
+## Model Deployment Process
+
+### Step 1: Model Preparation
+1. Model serialization (scikit-learn: joblib, TensorFlow: SavedModel format)
+2. Validation: Unit tests on test dataset, performance verification (>85% accuracy)
+3. Versioning: Assign semantic version (e.g., diabetes-v1.2.0)
+4. Registration in MLflow registry with metadata (training date, dataset version, metrics)
+
+### Step 2: Staging Deployment
+1. Deploy model to staging FastAPI instance
+2. Integration testing: API endpoints, request/response validation
+3. Load testing: Verify performance under 100+ concurrent requests
+4. A/B testing (optional): Compare against current production model
+
+### Step 3: Production Rollout
+1. **Canary Deployment**: Route 10% of traffic to new model, monitor metrics for 24 hours
+2. **Gradual Rollout**: Increase traffic 10% → 50% → 100% based on performance stability
+3. **Rollback Plan**: Instant revert to previous model version if accuracy drops >5%
+
+### Step 4: Monitoring & Maintenance
+- Track prediction latency, error rates, and model accuracy on live data
+- Detect data drift: Alert if input distribution shifts >10% from training data
+- Scheduled retraining: Weekly Sunday 2 AM CronJob retrains models with recent data
+- Performance alerts: Trigger human review if model accuracy degrades
+
+## Model Registry
+
+MLflow maintains centralized model repository:
+
+**Model Metadata**:
+- Semantic version (e.g., 1.2.0)
+- Training dataset version and preprocessing steps
+- Performance metrics (accuracy, precision, recall, ROC-AUC)
+- Training timestamp and training environment
+- Input/output signature specification
+
+**Version Stages**:
+- **None**: Experimental/under development
+- **Staging**: Candidate for production, undergoing validation
+- **Production**: Active model serving predictions
+- **Archived**: Previous versions, kept for audit trail
+
+**Transitions**:
+```
+Developed → Staging (manual promotion)
+            ↓
+        Validation Tests
+            ↓
+         Production (approved)
+            ↓
+        Live Serving
+            ↓
+       Archived (on retirement)
+```
+
+## Pre-Deployment Validation
+
+Essential model and integration checks before production deployment:
+- Unit tests: All preprocessing and inference code (>80% coverage)
+- Integration tests: API endpoints, request validation, response format
+- Regression tests: Verify model accuracy ≥baseline on validation dataset
+- Load testing: 200+ concurrent prediction requests
+- Latency testing: p99 response time <1000ms
+- Security scanning: No vulnerabilities in model weights or code
+- HIPAA compliance: All logs contain no PII, encryption enabled
+- Edge case testing: Handle malformed inputs gracefully
+
+## Model Performance Monitoring
+
+### Live Prediction Metrics
+- **Latency**: Track p50, p95, p99 response times per disease model
+- **Accuracy**: Continuously compute accuracy on live predictions (validated against clinician feedback)
+- **Error Rate**: Monitor API errors, timeout failures, and prediction failures
+- **Throughput**: Requests per second, peak concurrent load
+
+### Data Drift Detection
+**Strategy**: Compare live input data distribution to training data distribution
+- **Detection**: Feature-wise statistical tests (Kolmogorov-Smirnov) for numeric features
+- **Trigger**: Alert if >10% of features show significant distribution shift
+- **Response**: Flag prediction for manual review, trigger model retraining
+
+### Model Retraining Pipeline
+**Schedule**: Weekly on Sunday 2 AM
+**Process**:
+1. Collect latest 1000+ prediction samples with clinical validation
+2. Verify data quality and remove outliers
+3. Retrain model with combined historical + recent data
+4. Validate new model on holdout test set
+5. If accuracy ≥ current model: stage new version
+6. Compare canary performance: if stable → promote to production
+
+## Rollback Strategy
+
+**Automatic Rollback Triggers**:
+- Prediction accuracy drops >5% below baseline
+- API error rate exceeds 5%
+- Latency p99 exceeds 2000ms
+- HIPAA audit fails
+
+**Manual Rollback**: Instant model version downgrade via API call
+
+**Recovery Time**: <5 minutes from detection to rollback complete
+
+## Conclusion {.unnumbered}
+
+The deployment architecture ensures MedAI Nexus runs reliably in production with high availability, quick recovery from failures, and continuous performance monitoring. The hybrid canary-blue-green strategy minimizes risk during updates while maintaining service uptime.
+
+The next chapter details the complete application architecture supporting this deployment infrastructure.

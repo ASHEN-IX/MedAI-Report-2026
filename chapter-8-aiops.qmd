@@ -1,0 +1,41 @@
+# AI-Ops {#sec-aiops}
+
+## LLM Orchestration
+
+### LLM Service Integration
+
+LangChain orchestrates LLM calls with specialized prompt templates for medical tasks. For specialist assignment, the system provides disease context and severity to the LLM, which ranks appropriate specialists with confidence scores. Prompt engineering employs chain-of-thought reasoning and temperature tuning (0.7 for balanced determinism).
+
+## Knowledge Graph
+
+### Neo4j Implementation
+
+Neo4j stores clinical knowledge as a property graph with disease nodes connected by relationships representing complications, symptoms, treatments, and interactions. Queries traverse this graph to infer disease relationships and identify comorbidity patterns for clinical decision support.
+
+## Retrieval-Augmented Generation (RAG)
+
+### RAG Pipeline
+
+The RAG pipeline extracts text from clinical guidelines, splits documents into semantic chunks (500 tokens), generates embeddings using OpenAI, and indexes them in FAISS. User queries retrieve relevant documents, which are passed to the LLM for context-aware answer generation. Document sources include ADA/AHA guidelines, research papers, and treatment protocols.
+
+## Model Ensemble Strategy
+
+### Combining Multiple Models
+
+An ensemble strategy combines predictions from three components: ML models (40% weight), LLM rankings (35% weight), and knowledge graph inference (25% weight). This weighted aggregation leverages each component's strengths for improved clinical decision support.
+
+## Guardrails & Safety
+
+### Output Validation
+
+Safety guardrails validate LLM outputs against medical appropriateness criteria. Checks ensure outputs do not contradict medical advice, include reasonable recommendations, reference evidence, and acknowledge uncertainty. Unsafe outputs trigger escalation to human review.
+
+## Observability
+
+### LLM Performance Monitoring
+
+LLM performance is monitored across latency (milliseconds), token usage (prompt + completion), API costs, and model drift. Prometheus metrics track call counts, latency histograms, and error rates. Detailed logs capture prompt content, response content, and performance metadata for post-analysis and cost optimization.
+
+## Conclusion {.unnumbered}
+
+AI-Ops integrates LLMs, knowledge graphs, and RAG systems into production pipelines with appropriate safeguards and monitoring.

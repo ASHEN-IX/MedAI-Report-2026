@@ -1,0 +1,221 @@
+# CRISP-DM Methodology {#sec-crisp-dm}
+
+## Introduction {.unnumbered}
+
+The **Cross-Industry Standard Process for Data Mining (CRISP-DM)** is a proven, industry-neutral methodology for planning and executing data mining and machine learning projects. This chapter explains the CRISP-DM framework and how it was applied throughout the MedAI Nexus development lifecycle.
+
+## What is CRISP-DM?
+
+CRISP-DM provides a structured approach to data mining through six interconnected phases:
+
+```
+┌─────────────────────────────────────────────────────────────┐
+│                    CRISP-DM Lifecycle                      │
+│                                                             │
+│  ┌──────────────────────────────────────────────────────┐  │
+│  │  1. Business Understanding                            │  │
+│  │     ↓                                                 │  │
+│  │  2. Data Understanding                                │  │
+│  │     ↓                                                 │  │
+│  │  3. Data Preparation                                  │  │
+│  │     ↓                                                 │  │
+│  │  4. Modeling                                          │  │
+│  │     ↓                                                 │  │
+│  │  5. Evaluation                                        │  │
+│  │     ↓                                                 │  │
+│  │  6. Deployment  ←─────────────────┐                  │  │
+│  │                                   │                  │  │
+│  └───────────────────────────────────┼──────────────────┘  │
+│                                      │                     │
+│                      Feedback & Iteration                 │
+│                                                             │
+└─────────────────────────────────────────────────────────────┘
+```
+
+### Key Characteristics
+
+- **Iterative**: Phases can loop back based on findings
+- **Non-linear**: Not strictly sequential; phases interact
+- **Flexible**: Can be tailored to specific projects
+- **Industry-agnostic**: Applied successfully in healthcare, finance, manufacturing
+- **Proven**: Widely adopted in enterprise ML projects
+
+## Phase 1: Business Understanding
+
+**Goal**: Understand business objectives and translate them into data mining problems.
+
+### MedAI Nexus Application
+
+#### Business Objectives
+- Provide hospitals and clinics with AI-powered diagnostic assistance
+- Reduce time-to-diagnosis through automated analysis
+- Support evidence-based clinical decision-making
+- Ensure 99.9% system availability for mission-critical healthcare
+
+#### Success Criteria
+- Deploy 7+ disease detection models
+- Achieve <500ms average prediction latency
+- Support 1000+ concurrent users
+- Maintain HIPAA compliance
+- Achieve >85% model accuracy
+
+#### Project Constraints
+- Timeline: 5 months development
+- Team: 4 developers (Frontend, Backend, AI, DevOps)
+- Budget: Limited to open-source and low-cost cloud services
+- Data: Limited to publicly available medical datasets
+
+## Phase 2: Data Understanding
+
+**Goal**: Collect and explore data to identify issues and patterns.
+
+### MedAI Nexus Application
+
+#### Data Sources
+- Pima Indian Diabetes Dataset (PIMA)
+- Autism Screening datasets
+- UCI Repository medical datasets
+- Synthetic patient records for testing
+
+#### Key Datasets
+| Disease | Dataset | Records | Features |
+|---------|---------|---------|----------|
+| Diabetes | PIMA | 768 | 8 |
+| Autism (Survey) | Custom | 1000+ | 20+ |
+| Autism (Images) | Medical Imaging | 1000+ | Images |
+| Kidney Disease | UCI | 400 | 24 |
+| Heart Disease | UCI | 303 | 13 |
+| Stroke Risk | Kaggle | 5000 | 10 |
+| Thyroid | UCI | 7200 | 21 |
+| Liver Disease | UCI | 583 | 10 |
+
+## Phase 3: Data Preparation
+
+**Goal**: Construct the final dataset for modeling through cleaning and transformation.
+
+### MedAI Nexus Application
+
+#### Preprocessing Steps
+1. **Missing Value Handling**: Imputation or removal
+2. **Outlier Detection**: IQR method and Isolation Forest
+3. **Feature Scaling**: StandardScaler for ML models
+4. **Categorical Encoding**: Label encoding for categorical variables
+5. **Train/Test Split**: 80/20 or cross-validation
+
+#### Feature Engineering
+- Age-based risk categories
+- BMI categories for diabetes
+- Symptom clustering for mental health conditions
+- Aggregated health metrics
+
+## Phase 4: Modeling
+
+**Goal**: Select, build, and train models for prediction.
+
+### MedAI Nexus Application
+
+#### Algorithms Used
+- **Decision Trees**: Diabetes prediction (scikit-learn)
+- **Random Forests**: Ensemble methods for robustness
+- **Logistic Regression**: Baseline models
+- **Neural Networks**: Autism deep learning (TensorFlow/Keras)
+- **Gradient Boosting**: XGBoost for complex patterns
+
+#### Model Development Process
+1. Data splitting and stratification
+2. Algorithm selection and hyperparameter tuning
+3. Training with cross-validation
+4. Model evaluation and comparison
+5. Ensembling for improved performance
+
+## Phase 5: Evaluation
+
+**Goal**: Assess model performance and decide on deployment.
+
+### MedAI Nexus Application
+
+#### Evaluation Metrics
+- **Accuracy**: Overall correctness
+- **Precision & Recall**: Minimizing false positives/negatives
+- **ROC-AUC**: Model discrimination ability
+- **F1-Score**: Harmonic mean of precision and recall
+
+#### Cross-Validation
+- 5-fold cross-validation for robustness
+- Stratified splits for imbalanced classes
+- Time-series validation for temporal data
+
+#### Result Interpretation
+- Model performance meets >85% accuracy target
+- No significant overfitting detected
+- Confidence intervals for predictions
+- Feature importance analysis
+
+## Phase 6: Deployment
+
+**Goal**: Deploy models to production and monitor performance.
+
+### MedAI Nexus Application
+
+#### Deployment Architecture
+
+![Deployment Architecture](assets/screenshots/deployment-architecture.png){width=520}
+*Figure: MedAI Nexus deployment architecture showing model serving through FastAPI to the backend application stack.*
+
+#### Production Considerations
+- Model versioning and rollback capability
+- Monitoring and alerting
+- A/B testing for model updates
+- Retraining pipelines
+- Data drift detection
+
+## CRISP-DM Application Timeline
+
+| Phase | Duration | Key Activities |
+|-------|----------|-----------------|
+| Business Understanding | Week 1 | Stakeholder meetings, requirements gathering |
+| Data Understanding | Week 2 | Dataset collection, EDA, quality assessment |
+| Data Preparation | Week 3 | Preprocessing, feature engineering |
+| Modeling | Weeks 4-5 | Model training, hyperparameter tuning |
+| Evaluation | Week 6 | Validation, performance assessment |
+| Deployment | Weeks 7-8 | Infrastructure setup, production release |
+| Monitoring | Ongoing | Performance tracking, retraining |
+
+## Iterative Cycles
+
+Following CRISP-DM, the project went through multiple iterations:
+
+### Iteration 1: Initial MVP
+- Single disease (Diabetes)
+- Basic API structure
+- Local model deployment
+
+### Iteration 2: Multi-Disease Support
+- Added Autism, Kidney, Heart models
+- Improved API architecture
+- Docker containerization
+
+### Iteration 3: AI Integration
+- LLM orchestration
+- RAG system implementation
+- Knowledge graphs
+
+### Iteration 4: Production Hardening
+- MLOps pipeline
+- Monitoring and alerting
+- Advanced DevOps practices
+
+## Why CRISP-DM for MedAI Nexus?
+
+1. **Healthcare Focus**: CRISP-DM is widely used in medical AI projects
+2. **Risk Management**: Structured approach reduces project risks
+3. **Team Communication**: Provides common language for diverse teams
+4. **Governance**: Clear phases enable checkpoints and milestones
+5. **Scalability**: Can handle multiple models and complex integrations
+6. **Documentation**: Enforces thorough documentation at each stage
+
+## Conclusion {.unnumbered}
+
+CRISP-DM provided the structural foundation for MedAI Nexus development, ensuring systematic progression through planning, development, and deployment phases while accommodating the iterative refinements necessary for a production healthcare system.
+
+The following chapters detail each phase in depth, demonstrating how CRISP-DM principles guided technology decisions, model selection, and infrastructure architecture.
